@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Heart, MapPin, Sparkles, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { getVenueSuggestions } from "./data/venues";
 
 type Locale = "en" | "fr" | "mg";
 type Draft = {from:string;to:string;message:string;country:string;city:string;venue:string;date:string;time:string;theme:string;language:Locale};
@@ -23,9 +24,7 @@ export default function Builder({locale,onClose}:{locale:Locale;onClose:()=>void
  const [created,setCreated]=useState<CreatedInvitation|null>(null);
  const navigate=useNavigate();
  const t=words[locale];
- const venueSuggestions = draft.country==="Madagascar" && draft.city.trim().toLowerCase().includes("antananarivo")
-  ? ["Waterfront Food Court","Maz'Too Food Court","Food Court Urbania","GALAXY Food Park","Restaurant Le Complexe","La City Ivandry","Quantum Isoraka","Sakamanga Restaurant","Le Romazava","Nerone Ristorante Italiano","Grand Café de la Gare","Le Petit Verdot","Café du Musée","Restaurant Le Citizen"]
-  : [];
+ const venueSuggestions = getVenueSuggestions(draft.country,draft.city);
  useEffect(()=>{localStorage.setItem("rendezvous-draft",JSON.stringify(draft))},[draft]);
  const update=<K extends keyof Draft,>(key:K,value:Draft[K])=>setDraft(d=>({...d,[key]:value}));
  const themeClass=draft.theme==="modern"?"modern":draft.theme==="letter"?"letter":"sweet";
