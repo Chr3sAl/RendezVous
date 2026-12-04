@@ -4,6 +4,7 @@ import { ArrowRight, Check, ChevronDown, Globe2, Heart, MapPin, Sparkles } from 
 import Builder from "./Builder";
 import Invitation from "./Invitation";
 import Management from "./Management";
+import Dashboard from "./Dashboard";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 type Locale="en"|"fr"|"mg";
@@ -23,4 +24,4 @@ function Home(){
  </div>
 }
 
-export default function App(){return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/i/:id" element={<Invitation/>}/><Route path="/manage/:token" element={<Management/>}/><Route path="*" element={<Home/>}/></Routes></BrowserRouter>}
+export default function App(){return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/i/:id" element={<Invitation/>}/><Route path="/manage/:token" element={<Management/>}/><Route path="/dashboard/:token" element={<Dashboard/>}/><Route path="*" element={<Home/>}/></Routes></BrowserRouter>}
