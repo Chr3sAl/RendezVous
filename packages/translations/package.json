@@ -1,0 +1,1 @@
+{"name":"@rendezvous/translations","private":true,"version":"0.1.0","type":"module","exports":{"./en":"./src/en.json","./fr":"./src/fr.json","./mg":"./src/mg.json"}}
