@@ -1,4 +1,4 @@
-export interface Env { DB: D1Database; WEB_ORIGIN?: string }
+export interface Env { DB: D1Database; ASSETS: Fetcher; WEB_ORIGIN?: string }
 type Locale="en"|"fr"|"mg"; type Theme="sweet"|"modern"|"letter";
 const json=(data:unknown,status=200,headers:HeadersInit={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const cors=(request:Request,env:Env)=>{const origin=request.headers.get("Origin")||"*";const allowed=env.WEB_ORIGIN||"*";return {"access-control-allow-origin":allowed==="*"?"*":(origin===allowed?origin:allowed),"access-control-allow-methods":"GET,POST,PATCH,DELETE,OPTIONS","access-control-allow-headers":"content-type","vary":"Origin"};};
@@ -43,6 +43,6 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
    if(request.method==="DELETE"){await env.DB.prepare("UPDATE invitations SET status='deleted', updated_at=? WHERE id=?").bind(new Date().toISOString(),owner.invitation_id).run();return json({ok:true},200,headers);}
    const invitation=await env.DB.prepare("SELECT id, sender_name, recipient_name, message, language, theme, country, city, venue, suggested_date, suggested_time, status, created_at FROM invitations WHERE id=?").bind(owner.invitation_id).first();const response=await env.DB.prepare("SELECT answer, selected_date, selected_time, selected_location, note, created_at, updated_at FROM responses WHERE invitation_id=?").bind(owner.invitation_id).first();return json({invitation,response},200,headers);
   }
-  return json({error:"Not found"},404,headers);
+  if(!path.startsWith("/api/"))return env.ASSETS.fetch(request);\n  return json({error:"Not found"},404,headers);
  }catch(error){console.error("Rendezvous API error",error);return json({error:"Unexpected server error"},500,headers)}
 }};
