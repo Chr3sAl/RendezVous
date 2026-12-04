@@ -110,18 +110,18 @@ export default {
         const tokenHash = await digest(managementToken);
         const now = new Date().toISOString();
 
-        await env.DB.prepare(
-          "INSERT INTO invitations (id, sender_name, recipient_name, message, language, theme, country, city, venue, suggested_date, suggested_time, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)",
-        )
-          .bind(
+        await env.DB.batch([
+          env.DB.prepare(
+            "INSERT INTO invitations (id, sender_name, recipient_name, message, language, theme, country, city, venue, suggested_date, suggested_time, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)",
+          ).bind(
             id, sender, recipient, message, language, theme,
             clean(body.country, 80), clean(body.city, 100), clean(body.venue, 160),
             date, time, now, now,
-          )
-          .run();
-        await env.DB.prepare(
-          "INSERT INTO invitation_secrets (invitation_id, management_token_hash, created_at) VALUES (?, ?, ?)",
-        ).bind(id, tokenHash, now).run();
+          ),
+          env.DB.prepare(
+            "INSERT INTO invitation_secrets (invitation_id, management_token_hash, created_at) VALUES (?, ?, ?)",
+          ).bind(id, tokenHash, now),
+        ]);
 
         return json({
           id,
