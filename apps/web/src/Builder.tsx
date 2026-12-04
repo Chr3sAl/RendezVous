@@ -1,3 +1,4 @@
+import { apiFetch } from "./lib/api";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Heart, MapPin, Sparkles, X } from "lucide-react";
@@ -30,7 +31,7 @@ export default function Builder({locale,onClose}:{locale:Locale;onClose:()=>void
  const themeClass=draft.theme==="modern"?"modern":draft.theme==="letter"?"letter":"sweet";
  const progress=useMemo(()=>((step+1)/4)*100,[step]);
  const next=()=>{if(step===0&&(!draft.from.trim()||!draft.to.trim())){setError(t.required);return}setError("");setStep(s=>Math.min(3,s+1))};
- const publish=async()=>{setPublishing(true);setPublishError("");try{const response=await fetch("/api/v1/invitations",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sender_name:draft.from,recipient_name:draft.to,message:draft.message||t.placeholder,language:locale,theme:draft.theme,country:draft.country,city:draft.city,venue:draft.venue,date:draft.date,time:draft.time})});if(!response.ok)throw new Error("The invitation service is not available yet. Please try again shortly.");const result=await response.json() as CreatedInvitation;setCreated(result);setDone(true);localStorage.removeItem("rendezvous-draft")}catch(e){setPublishError(e instanceof Error?e.message:"Could not publish your invitation.")}finally{setPublishing(false)}};
+ const publish=async()=>{setPublishing(true);setPublishError("");try{const response=await apiFetch("/invitations",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sender_name:draft.from,recipient_name:draft.to,message:draft.message||t.placeholder,language:locale,theme:draft.theme,country:draft.country,city:draft.city,venue:draft.venue,date:draft.date,time:draft.time})});if(!response.ok)throw new Error("The invitation service is not available yet. Please try again shortly.");const result=await response.json() as CreatedInvitation;setCreated(result);setDone(true);localStorage.removeItem("rendezvous-draft")}catch(e){setPublishError(e instanceof Error?e.message:"Could not publish your invitation.")}finally{setPublishing(false)}};
  return <div className="builder-backdrop">
   <motion.div className="builder" initial={{opacity:0,y:20,scale:.98}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.25}}>
    <header className="builder-header"><a className="brand"><span className="brand-icon"><Heart size={15} fill="currentColor"/></span>rendezvous<span className="brand-period">.</span></a><div className="builder-progress"><span>{t.steps[step]}</span><div><i style={{width:progress+"%"}}/></div></div><button className="builder-close" onClick={onClose} aria-label="Close"><X/></button></header>
