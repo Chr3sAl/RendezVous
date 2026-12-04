@@ -15,7 +15,7 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
    const body=await request.json() as Record<string,unknown>;const sender=clean(body.sender_name,80),recipient=clean(body.recipient_name,80),message=clean(body.message,1200);
    if(!sender||!recipient||!message)return json({error:"sender_name, recipient_name and message are required"},400,headers);
    const language=allowedLocales.includes(body.language as Locale)?body.language as Locale:"en";const theme=allowedThemes.includes(body.theme as Theme)?body.theme as Theme:"sweet";
-   const id=randomToken(8),managementToken=randomToken(32),tokenHash=await digest(managementToken);const now=new Date().toISOString();
+   const id=randomToken(16),managementToken=randomToken(32),tokenHash=await digest(managementToken);const now=new Date().toISOString();
    await env.DB.prepare("INSERT INTO invitations (id, sender_name, recipient_name, message, language, theme, country, city, venue, suggested_date, suggested_time, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)").bind(id,sender,recipient,message,language,theme,clean(body.country,80),clean(body.city,100),clean(body.venue,160),clean(body.date,20),clean(body.time,10),now,now).run();
    await env.DB.prepare("INSERT INTO invitation_secrets (invitation_id, management_token_hash, created_at) VALUES (?, ?, ?)").bind(id,tokenHash,now).run();
    return json({id,management_token:managementToken,public_path:"/i/"+id,management_path:"/manage/"+managementToken},201,headers);
@@ -23,7 +23,7 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
   const invitationPrefix="/api/v1/invitations/";
   if(path.startsWith(invitationPrefix)){
    const suffix=path.slice(invitationPrefix.length);const isResponse=suffix.endsWith("/respond");const id=isResponse?suffix.slice(0,-8):suffix;
-   if(!/^[a-f0-9]{16}$/.test(id))return json({error:"Not found"},404,headers);
+   if(!/^[a-f0-9]{32}$/.test(id))return json({error:"Not found"},404,headers);
    if(!isResponse&&request.method==="GET"){
     const item=await env.DB.prepare("SELECT id, sender_name, recipient_name, message, language, theme, country, city, venue, suggested_date, suggested_time, status, created_at FROM invitations WHERE id=? AND status='active'").bind(id).first();
     return item?json(item,200,headers):json({error:"Invitation not found"},404,headers);
