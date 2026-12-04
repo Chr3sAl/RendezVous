@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, Globe2, Heart, MapPin, Sparkles } from "lucide-react";
-import Builder from "./Builder";\nimport Invitation from "./Invitation";\nimport Management from "./Management";\nimport { BrowserRouter, Route, Routes } from "react-router-dom";
+import Builder from "./Builder";
+import Invitation from "./Invitation";
+import Management from "./Management";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 type Locale="en"|"fr"|"mg";
 const copy={
@@ -19,4 +22,5 @@ function Home(){
  {creating&&<Builder locale={locale} onClose={()=>setCreating(false)}/>}
  </div>
 }
-\nexport default function App(){return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/i/:id" element={<Invitation/>}/><Route path="/manage/:token" element={<Management/>}/><Route path="*" element={<Home/>}/></Routes></BrowserRouter>}\n
+
+export default function App(){return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/i/:id" element={<Invitation/>}/><Route path="/manage/:token" element={<Management/>}/><Route path="*" element={<Home/>}/></Routes></BrowserRouter>}
