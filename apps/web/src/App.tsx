@@ -5,6 +5,7 @@ import Builder from "./Builder";
 import Invitation from "./Invitation";
 import Management from "./Management";
 import Dashboard from "./Dashboard";
+import SiteFooter from "./SiteFooter";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 type Locale="en"|"fr"|"mg";
@@ -19,9 +20,9 @@ function Home(){
  <main><section className="hero"><div className="hero-text"><div className="eyebrow"><span/>{t.eyebrow}</div><h1>{t.a}<br/>{t.b} <em>{t.c}</em></h1><p>{t.intro}</p><div className="hero-actions"><button className="primary" onClick={()=>setCreating(true)}>{t.start}<ArrowRight size={17}/></button><a href="#how">{t.see} ↗</a></div><small className="free"><Check size={13}/>{t.note}</small></div><div className="hero-art"><div className="ring ring-one"/><div className="ring ring-two"/><span className="deco d1">♥</span><span className="deco d2">✳</span><span className="deco d3">♡</span><motion.div className="invitation-card" initial={{opacity:0,y:20,rotate:4}} animate={{opacity:1,y:0,rotate:-3}} transition={{duration:.7}}><div className="card-meta"><span>RENDEZVOUS</span><span>№ 001</span></div><div className="card-picture"><div className="card-sun"/><span>♥</span></div><small>{t.card}</small><h2>{t.question}</h2><div className="fake-yes">{t.yes}</div><div className="fake-no">{t.no}</div><div className="card-bottom">✦ MADE WITH A LITTLE COURAGE</div></motion.div><div className="place-tag"><MapPin size={13}/>{t.place}</div></div></section>
  <section className="how" id="how"><div className="section-head"><small>01 / THE LITTLE PLAN</small><h2>{t.how}</h2><p>{t.sub}</p></div><div className="steps">{t.steps.map((s,i)=><article className="step" key={s}><div className="step-top">0{i+1}<b>{["✳","♡","↗"][i]}</b></div><h3>{s}</h3><p>{t.descs[i]}</p></article>)}</div></section>
  <section className="themes" id="themes"><div className="section-head"><small>02 / FIND YOUR FEELING</small><h2>{t.themes}</h2><p>{t.themeSub}</p></div><div className="theme-grid">{t.names.map((n,i)=><motion.article className={"theme "+["sweet","modern","letter"][i]} key={n} whileHover={{y:-5}}><div className="theme-no">0{i+1} — THEME <b>{["♡","✳","✉"][i]}</b></div><div className="theme-graphic"><span>{["♡","✳","✉"][i]}</span></div><h3>{n}</h3><p>{t.descs2[i]}</p></motion.article>)}</div></section>
- <section className="closing"><div className="closing-heart"><Heart fill="currentColor"/></div><h2>Go on. Make it <em>meaningful.</em></h2><button className="primary" onClick={()=>setCreating(true)}>{t.start}<ArrowRight size={16}/></button></section></main><footer><a className="logo"><span><Heart size={13} fill="currentColor"/></span>rendezvous<i>.</i></a><span>{t.footer}</span><small>© 2026 RENDEZVOUS</small></footer>
+ <section className="closing"><div className="closing-heart"><Heart fill="currentColor"/></div><h2>Go on. Make it <em>meaningful.</em></h2><button className="primary" onClick={()=>setCreating(true)}>{t.start}<ArrowRight size={16}/></button></section></main><SiteFooter tagline={t.footer}/>
  {creating&&<Builder locale={locale} onClose={()=>setCreating(false)}/>}
  </div>
 }
 
-export default function App(){return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/i/:id" element={<Invitation/>}/><Route path="/manage/:token" element={<Management/>}/><Route path="/dashboard/:token" element={<Dashboard/>}/><Route path="*" element={<Home/>}/></Routes></BrowserRouter>}
+export default function App(){return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/i/:id" element={<><Invitation/><SiteFooter/></>}/><Route path="/manage/:token" element={<><Management/><SiteFooter/></>}/><Route path="/dashboard/:token" element={<><Dashboard/><SiteFooter/></>}/><Route path="*" element={<Home/>}/></Routes></BrowserRouter>}
