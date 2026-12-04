@@ -40,7 +40,7 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
   if(path.startsWith(managePrefix)&&(request.method==="GET"||request.method==="DELETE")){
    const token=path.slice(managePrefix.length);if(!/^[a-f0-9]{64}$/.test(token))return json({error:"Invalid management link"},404,headers);
    const tokenHash=await digest(token);const owner=await env.DB.prepare("SELECT invitation_id FROM invitation_secrets WHERE management_token_hash=?").bind(tokenHash).first<{invitation_id:string}>();if(!owner)return json({error:"Invalid management link"},404,headers);
-   if(request.method==="DELETE"){await env.DB.prepare("UPDATE invitations SET status='deleted', updated_at=? WHERE id=?").bind(new Date().toISOString(),owner.invitation_id).run();return json({ok:true},200,headers);}
+   if(request.method==="DELETE"){await env.DB.batch([env.DB.prepare("DELETE FROM responses WHERE invitation_id=?").bind(owner.invitation_id),env.DB.prepare("DELETE FROM invitation_secrets WHERE invitation_id=?").bind(owner.invitation_id),env.DB.prepare("DELETE FROM invitations WHERE id=?").bind(owner.invitation_id)]);return json({ok:true},200,headers);}
    const invitation=await env.DB.prepare("SELECT id, sender_name, recipient_name, message, language, theme, country, city, venue, suggested_date, suggested_time, status, created_at FROM invitations WHERE id=?").bind(owner.invitation_id).first();const response=await env.DB.prepare("SELECT answer, selected_date, selected_time, selected_location, note, created_at, updated_at FROM responses WHERE invitation_id=?").bind(owner.invitation_id).first();return json({invitation,response},200,headers);
   }
   if(!path.startsWith("/api/"))return env.ASSETS.fetch(request);
