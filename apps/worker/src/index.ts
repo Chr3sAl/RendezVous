@@ -1,6 +1,6 @@
 export interface Env { DB: D1Database; ASSETS: Fetcher; WEB_ORIGIN?: string }
 type Locale="en"|"fr"|"mg"; type Theme="sweet"|"modern"|"letter";
-const json=(data:unknown,status=200,headers:HeadersInit={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
+const json=(data:unknown,status=200,headers:HeadersInit={})=>{const responseHeaders=new Headers(headers);responseHeaders.set("content-type","application/json; charset=utf-8");responseHeaders.set("cache-control","no-store");return new Response(JSON.stringify(data),{status,headers:responseHeaders})};
 const cors=(request:Request,env:Env)=>{const origin=request.headers.get("Origin")||"*";const allowed=env.WEB_ORIGIN||"*";return {"access-control-allow-origin":allowed==="*"?"*":(origin===allowed?origin:allowed),"access-control-allow-methods":"GET,POST,PATCH,DELETE,OPTIONS","access-control-allow-headers":"content-type","vary":"Origin"};};
 const randomToken=(bytes=24)=>{const data=new Uint8Array(bytes);crypto.getRandomValues(data);return [...data].map(v=>v.toString(16).padStart(2,"0")).join("");};
 const digest=async(value:string)=>{const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");};
