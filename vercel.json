@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://zugifoaofggfznxsdsol.supabase.co/functions/v1/rendezvous-api/api/:path*"
+    }
+  ]
+}
