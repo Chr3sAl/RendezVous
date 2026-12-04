@@ -10,3 +10,5 @@
 @media(max-width:520px){.recipient-page{padding:65px 15px 25px}.recipient-panel{padding:38px 22px}.recipient-panel h1{font-size:36px}.recipient-message{font-size:15px}.share-links{margin:15px 0}.share-links a{font-size:9px}}
 
 .builder-card-from{display:block;margin-top:13px;color:#b18d99;font-size:7px;letter-spacing:1.1px}
+
+.management-edit{display:grid;gap:12px;text-align:left}.management-edit label{display:grid;gap:6px;color:#725d67;font-size:10px;font-weight:700}.management-edit input,.management-edit textarea{width:100%;padding:11px;border:1px solid #eadde0;border-radius:7px;background:#fff;color:#382832;font-size:12px}.management-cancel,.management-refresh{justify-self:center;border:0;background:transparent;color:#806c75;font-size:11px;padding:9px;display:flex;align-items:center;gap:7px}.management-refresh{color:var(--berry)}.recipient-success-note{font-size:11px;color:#45866b}
