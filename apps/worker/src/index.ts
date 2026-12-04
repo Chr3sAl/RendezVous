@@ -11,6 +11,9 @@ const json = (data: unknown, status = 200, headers: HeadersInit = {}) => {
   responseHeaders.set("content-type", "application/json; charset=utf-8");
   responseHeaders.set("cache-control", "no-store");
   responseHeaders.set("x-content-type-options", "nosniff");
+  responseHeaders.set("x-frame-options", "DENY");
+  responseHeaders.set("referrer-policy", "strict-origin-when-cross-origin");
+  responseHeaders.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
   return new Response(JSON.stringify(data), { status, headers: responseHeaders });
 };
 const cors = (request: Request, env: Env) => {
@@ -208,7 +211,15 @@ export default {
         return json({ invitation, response }, 200, headers);
       }
 
-      if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
+      if (!path.startsWith("/api/")) {
+        const assetResponse = await env.ASSETS.fetch(request);
+        const securedResponse = new Response(assetResponse.body, assetResponse);
+        securedResponse.headers.set("x-content-type-options", "nosniff");
+        securedResponse.headers.set("x-frame-options", "DENY");
+        securedResponse.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+        securedResponse.headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+        return securedResponse;
+      }
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
       console.error("Rendezvous API error", error);
