@@ -1,10 +1,11 @@
+import { apiFetch } from "./lib/api";
 import { useEffect,useState } from "react";
 import { useParams } from "react-router-dom";
 import { Check, Heart, Trash2 } from "lucide-react";
 type Details={invitation:{id:string;sender_name:string;recipient_name:string;message:string;status:string;venue:string;city:string;country:string};response:null|{answer:string;selected_date:string;selected_time:string;selected_location:string;note:string}};
 export default function Management(){const {token=""}=useParams();const [data,setData]=useState<Details|null>(null);const [error,setError]=useState("");const [deleted,setDeleted]=useState(false);
- useEffect(()=>{fetch("/api/v1/manage/"+encodeURIComponent(token)).then(r=>{if(!r.ok)throw new Error("This private management link is invalid or expired.");return r.json()}).then(setData).catch(e=>setError(e.message||"Could not load invitation."))},[token]);
- const remove=async()=>{if(!confirm("Delete this invitation? This cannot be undone."))return;const r=await fetch("/api/v1/manage/"+encodeURIComponent(token),{method:"DELETE"});if(r.ok)setDeleted(true);else setError("Could not delete invitation.")};
+ useEffect(()=>{apiFetch("/manage/"+encodeURIComponent(token)).then(r=>{if(!r.ok)throw new Error("This private management link is invalid or expired.");return r.json()}).then(setData).catch(e=>setError(e.message||"Could not load invitation."))},[token]);
+ const remove=async()=>{if(!confirm("Delete this invitation? This cannot be undone."))return;const r=await apiFetch("/manage/"+encodeURIComponent(token),{method:"DELETE"});if(r.ok)setDeleted(true);else setError("Could not delete invitation.")};
  if(deleted)return <main className="recipient-page"><section className="recipient-panel"><Check/><h1>Invitation deleted</h1></section></main>;
  if(error)return <main className="recipient-page"><section className="recipient-panel"><Heart/><h1>Rendezvous</h1><p>{error}</p></section></main>;
  if(!data)return <main className="recipient-page"><p>Loading your invitation…</p></main>;
