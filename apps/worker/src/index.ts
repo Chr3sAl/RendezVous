@@ -43,6 +43,7 @@ export default { async fetch(request:Request,env:Env):Promise<Response>{
    if(request.method==="DELETE"){await env.DB.prepare("UPDATE invitations SET status='deleted', updated_at=? WHERE id=?").bind(new Date().toISOString(),owner.invitation_id).run();return json({ok:true},200,headers);}
    const invitation=await env.DB.prepare("SELECT id, sender_name, recipient_name, message, language, theme, country, city, venue, suggested_date, suggested_time, status, created_at FROM invitations WHERE id=?").bind(owner.invitation_id).first();const response=await env.DB.prepare("SELECT answer, selected_date, selected_time, selected_location, note, created_at, updated_at FROM responses WHERE invitation_id=?").bind(owner.invitation_id).first();return json({invitation,response},200,headers);
   }
-  if(!path.startsWith("/api/"))return env.ASSETS.fetch(request);\n  return json({error:"Not found"},404,headers);
+  if(!path.startsWith("/api/"))return env.ASSETS.fetch(request);
+  return json({error:"Not found"},404,headers);
  }catch(error){console.error("Rendezvous API error",error);return json({error:"Unexpected server error"},500,headers)}
 }};
