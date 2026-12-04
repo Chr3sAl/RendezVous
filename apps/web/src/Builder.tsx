@@ -18,7 +18,14 @@ export default function Builder({locale,onClose}:{locale:Locale;onClose:()=>void
  const [draft,setDraft]=useState<Draft>(()=>{try{return {...empty,...JSON.parse(localStorage.getItem("rendezvous-draft")||"{}"),language:locale}}catch{return {...empty,language:locale}}});
  const [done,setDone]=useState(false);
  const [error,setError]=useState("");
+ const [publishing,setPublishing]=useState(false);
+ const [publishError,setPublishError]=useState("");
+ const [created,setCreated]=useState<CreatedInvitation|null>(null);
+ const navigate=useNavigate();
  const t=words[locale];
+ const venueSuggestions = draft.country==="Madagascar" && draft.city.trim().toLowerCase().includes("antananarivo")
+  ? ["Waterfront Food Court","Maz'Too Food Court","Food Court Urbania","GALAXY Food Park","Restaurant Le Complexe","La City Ivandry","Quantum Isoraka","Sakamanga Restaurant","Le Romazava","Nerone Ristorante Italiano","Grand Café de la Gare","Le Petit Verdot","Café du Musée","Restaurant Le Citizen"]
+  : [];
  useEffect(()=>{localStorage.setItem("rendezvous-draft",JSON.stringify(draft))},[draft]);
  const update=<K extends keyof Draft,>(key:K,value:Draft[K])=>setDraft(d=>({...d,[key]:value}));
  const themeClass=draft.theme==="modern"?"modern":draft.theme==="letter"?"letter":"sweet";
@@ -34,7 +41,7 @@ export default function Builder({locale,onClose}:{locale:Locale;onClose:()=>void
       <motion.div key={step} className="builder-fields" initial={{opacity:0,x:12}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-12}}>
        {step===0&&<><label>{t.from}<input value={draft.from} onChange={e=>update("from",e.target.value)} placeholder="Alex"/></label><label>{t.to}<input value={draft.to} onChange={e=>update("to",e.target.value)} placeholder="Sarah"/></label></>}
        {step===1&&<><label>{t.message}<textarea rows={5} value={draft.message} onChange={e=>update("message",e.target.value)} placeholder={t.placeholder}/></label><p className="builder-hint">A personal note makes the invitation feel more like you.</p></>}
-       {step===2&&<><div className="builder-two"><label>{t.country}<select value={draft.country} onChange={e=>update("country",e.target.value)}><option>Madagascar</option><option>France</option><option>United States</option><option>United Kingdom</option><option>Singapore</option><option>Other</option></select></label><label>{t.city}<input value={draft.city} onChange={e=>update("city",e.target.value)} placeholder="Antananarivo"/></label></div><label>{t.venue}<div className="builder-input-icon"><MapPin size={16}/><input value={draft.venue} onChange={e=>update("venue",e.target.value)} placeholder={t.venueHint}/></div></label><div className="builder-two"><label>{t.date}<input type="date" value={draft.date} onChange={e=>update("date",e.target.value)}/></label><label>{t.time}<input type="time" value={draft.time} onChange={e=>update("time",e.target.value)}/></label></div><p className="builder-hint">{t.optional}</p></>}
+       {step===2&&<><div className="builder-two"><label>{t.country}<select value={draft.country} onChange={e=>update("country",e.target.value)}><option>Madagascar</option><option>France</option><option>United States</option><option>United Kingdom</option><option>Singapore</option><option>Other</option></select></label><label>{t.city}<input value={draft.city} onChange={e=>update("city",e.target.value)} placeholder="Antananarivo"/></label></div><label>{t.venue}<div className="builder-input-icon"><MapPin size={16}/><input list="rendezvous-venue-suggestions" value={draft.venue} onChange={e=>update("venue",e.target.value)} placeholder={t.venueHint}/></div><datalist id="rendezvous-venue-suggestions">{venueSuggestions.map(place=><option key={place} value={place}/>)}</datalist></label><div className="builder-two"><label>{t.date}<input type="date" value={draft.date} onChange={e=>update("date",e.target.value)}/></label><label>{t.time}<input type="time" value={draft.time} onChange={e=>update("time",e.target.value)}/></label></div><p className="builder-hint">{t.optional}</p></>}
        {step===3&&<><label>{t.theme}</label><div className="builder-theme-options">{["sweet","modern","letter"].map((theme,i)=><button key={theme} className={draft.theme===theme?"selected":""} onClick={()=>update("theme",theme as Draft["theme"])}><span className={"builder-theme-art "+theme}>{["♡","✳","✉"][i]}</span><b>{t.themes[i]}</b>{draft.theme===theme&&<Check size={15}/>}</button>)}</div><div className="builder-review"><span>{draft.from||"You"} → {draft.to||"Your person"}</span><p>{draft.message||t.placeholder}</p><small>{[draft.venue,draft.city,draft.country].filter(Boolean).join(", ")} {draft.date&&"· "+draft.date}</small></div></>}
       </motion.div>
      </AnimatePresence>
