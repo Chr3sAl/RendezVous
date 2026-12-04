@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Copy, Heart, MapPin, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Heart, MapPin, Sparkles, X } from "lucide-react";
 
 type Locale = "en" | "fr" | "mg";
 type Draft = {from:string;to:string;message:string;country:string;city:string;venue:string;date:string;time:string;theme:string;language:Locale};
@@ -18,7 +18,7 @@ export default function Builder({locale,onClose}:{locale:Locale;onClose:()=>void
  const [error,setError]=useState("");
  const t=words[locale];
  useEffect(()=>{localStorage.setItem("rendezvous-draft",JSON.stringify(draft))},[draft]);
- const update=(key:keyof Draft,value:string)=>setDraft(d=>({...d,[key]:value}));
+ const update=<K extends keyof Draft,>(key:K,value:Draft[K])=>setDraft(d=>({...d,[key]:value}));
  const themeClass=draft.theme==="modern"?"modern":draft.theme==="letter"?"letter":"sweet";
  const progress=useMemo(()=>((step+1)/4)*100,[step]);
  const next=()=>{if(step===0&&(!draft.from.trim()||!draft.to.trim())){setError(t.required);return}setError("");setStep(s=>Math.min(3,s+1))};
@@ -32,7 +32,7 @@ export default function Builder({locale,onClose}:{locale:Locale;onClose:()=>void
        {step===0&&<><label>{t.from}<input value={draft.from} onChange={e=>update("from",e.target.value)} placeholder="Alex"/></label><label>{t.to}<input value={draft.to} onChange={e=>update("to",e.target.value)} placeholder="Sarah"/></label></>}
        {step===1&&<><label>{t.message}<textarea rows={5} value={draft.message} onChange={e=>update("message",e.target.value)} placeholder={t.placeholder}/></label><p className="builder-hint">A personal note makes the invitation feel more like you.</p></>}
        {step===2&&<><div className="builder-two"><label>{t.country}<select value={draft.country} onChange={e=>update("country",e.target.value)}><option>Madagascar</option><option>France</option><option>United States</option><option>United Kingdom</option><option>Singapore</option><option>Other</option></select></label><label>{t.city}<input value={draft.city} onChange={e=>update("city",e.target.value)} placeholder="Antananarivo"/></label></div><label>{t.venue}<div className="builder-input-icon"><MapPin size={16}/><input value={draft.venue} onChange={e=>update("venue",e.target.value)} placeholder={t.venueHint}/></div></label><div className="builder-two"><label>{t.date}<input type="date" value={draft.date} onChange={e=>update("date",e.target.value)}/></label><label>{t.time}<input type="time" value={draft.time} onChange={e=>update("time",e.target.value)}/></label></div><p className="builder-hint">{t.optional}</p></>}
-       {step===3&&<><label>{t.theme}</label><div className="builder-theme-options">{["sweet","modern","letter"].map((theme,i)=><button key={theme} className={draft.theme===theme?"selected":""} onClick={()=>update("theme",theme)}><span className={"builder-theme-art "+theme}>{["♡","✳","✉"][i]}</span><b>{t.themes[i]}</b>{draft.theme===theme&&<Check size={15}/>}</button>)}</div><div className="builder-review"><span>{draft.from||"You"} → {draft.to||"Your person"}</span><p>{draft.message||t.question}</p><small>{[draft.venue,draft.city,draft.country].filter(Boolean).join(", ")} {draft.date&&"· "+draft.date}</small></div></>}
+       {step===3&&<><label>{t.theme}</label><div className="builder-theme-options">{["sweet","modern","letter"].map((theme,i)=><button key={theme} className={draft.theme===theme?"selected":""} onClick={()=>update("theme",theme as Draft["theme"])}><span className={"builder-theme-art "+theme}>{["♡","✳","✉"][i]}</span><b>{t.themes[i]}</b>{draft.theme===theme&&<Check size={15}/>}</button>)}</div><div className="builder-review"><span>{draft.from||"You"} → {draft.to||"Your person"}</span><p>{draft.message||t.question}</p><small>{[draft.venue,draft.city,draft.country].filter(Boolean).join(", ")} {draft.date&&"· "+draft.date}</small></div></>}
       </motion.div>
      </AnimatePresence>
      {error&&<p className="builder-error">{error}</p>}
