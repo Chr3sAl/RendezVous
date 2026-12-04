@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS invitations (
-  id TEXT PRIMARY KEY CHECK(length(id) = 16),
+  id TEXT PRIMARY KEY CHECK(length(id) = 32),
   sender_name TEXT NOT NULL,
   recipient_name TEXT NOT NULL,
   message TEXT NOT NULL,
